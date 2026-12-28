@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore'
 import { FaCheck, FaLocationDot, FaEnvelope, FaPhone, FaFlask, FaArrowRightLong } from 'react-icons/fa6'
 import PageBanner from '../components/PageBanner'
 import data from '../data/siteData.json'
 import SeoMeta from '../components/SeoMeta'
+import { db } from '../firebase'
 
 const Eyebrow = ({ children }) => (
   <div className="flex items-center gap-2.5 text-[0.65rem] sm:text-[0.7rem] font-bold tracking-[0.14em] sm:tracking-[0.2em] uppercase text-amber-500">
@@ -56,8 +58,10 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name,
+          company: form.company,
           email: form.email,
           phone: form.phone,
+          product: form.product,
           message: form.message,
           pageUrl: window.location.href,
         }),
@@ -67,6 +71,19 @@ export default function ContactPage() {
       if (!res.ok || !json?.ok) {
         throw new Error(json?.message || 'Unable to submit form.')
       }
+
+      await addDoc(collection(db, 'quoteRequests'), {
+        name: form.name.trim(),
+        company: form.company.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        product: form.product,
+        message: form.message.trim(),
+        pageUrl: window.location.href,
+        status: 'new',
+        createdAt: serverTimestamp(),
+        quoteSentAt: null,
+      })
 
       setSent(true)
       setForm({ name: '', company: '', email: '', phone: '', product: '', message: '' })

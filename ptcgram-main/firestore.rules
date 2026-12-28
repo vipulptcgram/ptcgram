@@ -27,6 +27,37 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /quoteRequests/{requestId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'name', 'company', 'email', 'phone', 'product', 'message',
+          'pageUrl', 'status', 'createdAt', 'quoteSentAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'company', 'email', 'phone', 'product', 'message',
+          'pageUrl', 'status', 'createdAt', 'quoteSentAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.company is string
+        && request.resource.data.company.size() <= 160
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 30
+        && request.resource.data.product is string
+        && request.resource.data.product.size() <= 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 3000
+        && request.resource.data.pageUrl is string
+        && request.resource.data.pageUrl.size() <= 1000
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.quoteSentAt == null;
+      allow read, update, delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

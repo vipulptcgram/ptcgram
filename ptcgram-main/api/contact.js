@@ -31,8 +31,10 @@ function normalizePhone(phone) {
 
 function validateBody(body = {}) {
   const name = sanitizeInput(body.name, { maxLength: 120 })
+  const company = sanitizeInput(body.company, { maxLength: 160 })
   const email = sanitizeInput(body.email, { maxLength: 254 }).toLowerCase()
   const rawPhone = sanitizeInput(body.phone, { maxLength: 30 })
+  const product = sanitizeInput(body.product, { maxLength: 200 })
   const message = sanitizeInput(body.message, { maxLength: 3000, multiline: true })
   const pageUrl = sanitizeInput(body.pageUrl, { maxLength: 1000 })
   const phone = normalizePhone(rawPhone)
@@ -57,7 +59,7 @@ function validateBody(body = {}) {
     return { ok: false, error: 'Validation failed.', errors }
   }
 
-  return { ok: true, data: { name, email, phone, message, pageUrl } }
+  return { ok: true, data: { name, company, email, phone, product, message, pageUrl } }
 }
 
 function isRateLimited(ip) {
@@ -80,13 +82,15 @@ function isRateLimited(ip) {
   return { limited: false }
 }
 
-function buildMessage({ name, email, phone, message, pageUrl, submittedAt, ip }) {
+function buildMessage({ name, company, email, phone, product, message, pageUrl, submittedAt, ip }) {
   const lines = [
     'New Contact Form Submission',
     '',
     `Name: ${name}`,
+    `Company: ${company || 'N/A'}`,
     `Email: ${email}`,
     `Phone: ${phone || 'N/A'}`,
+    `Product / Category: ${product || 'N/A'}`,
     `Message: ${message}`,
     `Page URL: ${pageUrl || 'N/A'}`,
     `Date/Time: ${submittedAt}`,
@@ -104,11 +108,13 @@ function escapeHtml(value = '') {
     .replace(/'/g, '&#39;')
 }
 
-function buildLeadEmailHtml({ name, email, phone, message, pageUrl, submittedAt, ip }) {
+function buildLeadEmailHtml({ name, company, email, phone, product, message, pageUrl, submittedAt, ip }) {
   const rows = [
     ['Name', name],
+    ['Company', company || 'N/A'],
     ['Email', email],
     ['Phone', phone || 'N/A'],
+    ['Product / Category', product || 'N/A'],
     ['Message', message],
     ['Page URL', pageUrl || 'N/A'],
     ['IP Address', ip || 'Unavailable'],
@@ -197,9 +203,9 @@ export default async function handler(req, res) {
     })
 
     const submittedAt = new Date().toISOString()
-    const { name, email, phone, message, pageUrl } = validated.data
-    const textBody = buildMessage({ name, email, phone, message, pageUrl, submittedAt, ip })
-    const htmlBody = buildLeadEmailHtml({ name, email, phone, message, pageUrl, submittedAt, ip })
+    const { name, company, email, phone, product, message, pageUrl } = validated.data
+    const textBody = buildMessage({ name, company, email, phone, product, message, pageUrl, submittedAt, ip })
+    const htmlBody = buildLeadEmailHtml({ name, company, email, phone, product, message, pageUrl, submittedAt, ip })
     const subject = `New Website Contact Lead - ${name}`
 
     await transporter.sendMail({

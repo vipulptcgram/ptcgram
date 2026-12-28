@@ -25,6 +25,10 @@ users/{AUTH_USER_UID}
   role: "admin"
 ```
 
+## Quote Request Tracking
+
+The contact / get-a-quote form stores successful enquiries in the `quoteRequests` collection. The admin panel shows total requests, requests waiting for a quote, and quotes marked sent. Admins can open an email to the customer and mark the quote as sent after sending it. Deploy the included Firestore rules so visitors can submit requests while only approved admins can read or update them.
+
 ## 3. Enable Storage
 
 1. Go to **Storage** in Firebase Console.

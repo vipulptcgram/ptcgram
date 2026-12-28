@@ -12,10 +12,11 @@ import {
   onSnapshot,
   serverTimestamp,
   setDoc,
+  updateDoc,
   writeBatch,
 } from 'firebase/firestore'
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
-import { FaArrowRightFromBracket, FaBoxOpen, FaDownload, FaEnvelope, FaFileCsv, FaFloppyDisk, FaGlobe, FaImage, FaLayerGroup, FaPlus, FaRotate, FaTrash } from 'react-icons/fa6'
+import { FaArrowRightFromBracket, FaBoxOpen, FaCheck, FaDownload, FaEnvelope, FaFileCsv, FaFloppyDisk, FaGlobe, FaImage, FaLayerGroup, FaPaperPlane, FaPlus, FaRotate, FaTrash } from 'react-icons/fa6'
 import { auth, db, storage } from '../firebase'
 import productData from '../data/productdetail.json'
 import { CATEGORY_MAP } from '../hooks/useCatalogProducts'
@@ -498,6 +499,7 @@ export default function AdminPage() {
   const [message, setMessage] = useState('')
   const [categoryId, setCategoryId] = useState('solvents')
   const [products, setProducts] = useState([])
+  const [quoteRequests, setQuoteRequests] = useState([])
   const [search, setSearch] = useState('')
   const [imageFilter, setImageFilter] = useState('all')
   const [editorProduct, setEditorProduct] = useState(null)
@@ -529,6 +531,26 @@ export default function AdminPage() {
       setProducts(managed)
     }, (error) => setMessage(error.message))
   }, [authorized])
+
+  useEffect(() => {
+    if (!authorized) return undefined
+    return onSnapshot(collection(db, 'quoteRequests'), (snapshot) => {
+      const requests = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+      requests.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0))
+      setQuoteRequests(requests)
+    }, (error) => setMessage(`Unable to load quote requests: ${error.message}`))
+  }, [authorized])
+
+  async function setQuoteSent(request, sent) {
+    try {
+      await updateDoc(doc(db, 'quoteRequests', request.id), {
+        status: sent ? 'quote_sent' : 'new',
+        quoteSentAt: sent ? serverTimestamp() : null,
+      })
+    } catch (error) {
+      setMessage(`Unable to update quote status: ${error.message}`)
+    }
+  }
 
   const allProducts = useMemo(() => {
     const merged = new Map()
@@ -814,6 +836,68 @@ export default function AdminPage() {
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         {message && <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{message}</div>}
+
+        <section className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm mb-6">
+          <div className="p-4 sm:p-6 border-b border-gray-200">
+            <h2 className="font-serif text-xl sm:text-2xl text-navy-900">Quote Requests</h2>
+            <p className="text-sm text-gray-500 mt-1">Track incoming enquiries and mark each quote after you send it.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 sm:px-6">
+            {[
+              ['Total requests', quoteRequests.length],
+              ['Waiting for quote', quoteRequests.filter((request) => request.status !== 'quote_sent').length],
+              ['Quotes sent', quoteRequests.filter((request) => request.status === 'quote_sent').length],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-gray-50 border border-gray-100 p-4">
+                <p className="text-xs font-bold uppercase tracking-widest text-gray-400">{label}</p>
+                <p className="font-serif text-3xl text-navy-900 mt-1">{value}</p>
+              </div>
+            ))}
+          </div>
+          {quoteRequests.length === 0 ? (
+            <p className="px-4 pb-6 sm:px-6 text-sm text-gray-500">No quote requests yet.</p>
+          ) : (
+            <div className="divide-y divide-gray-100 border-t border-gray-100">
+              {quoteRequests.map((request) => {
+                const isSent = request.status === 'quote_sent'
+                const submitted = request.createdAt?.toDate?.()
+                const sentAt = request.quoteSentAt?.toDate?.()
+                return (
+                  <article key={request.id} className="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-start gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold text-navy-900">{request.name}</h3>
+                        <span className={`px-2.5 py-1 rounded-full text-[0.65rem] font-bold uppercase tracking-wider ${isSent ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'}`}>
+                          {isSent ? 'Quote sent' : 'Needs quote'}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 mt-1">
+                        <a className="text-navy-800 hover:text-amber-600" href={`mailto:${request.email || ''}`}>{request.email}</a>
+                        {request.phone && <> · <a href={`tel:${request.phone}`} className="hover:text-amber-600">{request.phone}</a></>}
+                        {request.company && <> · {request.company}</>}
+                      </p>
+                      {request.product && <p className="text-xs text-gray-500 mt-2">Product/category: {request.product}</p>}
+                      <p className="text-sm text-gray-700 mt-2 whitespace-pre-wrap">{request.message}</p>
+                      <p className="text-xs text-gray-400 mt-2">
+                        Received: {submitted ? submitted.toLocaleString() : 'Just now'}
+                        {sentAt && ` · Quote marked sent: ${sentAt.toLocaleString()}`}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <a href={`mailto:${request.email || ''}?subject=${encodeURIComponent(`Quote request${request.product ? ` - ${request.product}` : ''}`)}`} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-xs font-bold text-navy-900 hover:border-amber-400">
+                        <FaEnvelope /> Email customer
+                      </a>
+                      <button onClick={() => setQuoteSent(request, !isSent)} className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-bold text-white ${isSent ? 'bg-gray-500 hover:bg-gray-600' : 'bg-amber-500 hover:bg-amber-400'}`}>
+                        {isSent ? <FaCheck /> : <FaPaperPlane />}
+                        {isSent ? 'Mark as pending' : 'Mark quote sent'}
+                      </button>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
+        </section>
 
         <div className="bg-navy-900 text-white rounded-2xl p-4 sm:p-6 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
