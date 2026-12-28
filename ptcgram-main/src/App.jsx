@@ -44,15 +44,26 @@ export default function App() {
   const orgSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
     name: siteData?.company?.name || 'PTCGRAM PVT LTD',
     url: SITE_URL,
     logo: `${SITE_URL}/Images/logo.png`,
     email: siteData?.company?.contact?.email,
     telephone: siteData?.company?.contact?.phone,
+    areaServed: {
+      '@type': 'Country',
+      name: 'India',
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      email: siteData?.company?.contact?.email,
+      telephone: siteData?.company?.contact?.phone,
+    },
     address: {
       '@type': 'PostalAddress',
       streetAddress: siteData?.company?.contact?.address,
-      addressLocality: 'Mumbai',
+      addressLocality: 'Virar',
       addressRegion: 'Maharashtra',
       postalCode: '401303',
       addressCountry: 'IN',
@@ -62,13 +73,10 @@ export default function App() {
   const websiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
     name: siteData?.company?.name || 'PTCGRAM PVT LTD',
     url: SITE_URL,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${SITE_URL}/?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
+    publisher: { '@id': `${SITE_URL}/#organization` },
   }
 
   if (isAdminRoute) {

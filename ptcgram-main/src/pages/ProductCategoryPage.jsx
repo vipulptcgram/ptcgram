@@ -7,6 +7,8 @@ import SeoMeta from '../components/SeoMeta'
 import { toProductSlug } from '../utils/productSeo'
 import { useCatalogProducts } from '../hooks/useCatalogProducts'
 import { useCategories } from '../hooks/useCategories'
+import StructuredData from '../components/StructuredData'
+import { absoluteUrl } from '../utils/seo'
 
 function getCAS(attrs = {}) {
   return attrs['CAS Number'] || attrs['CAS Number `'] || null
@@ -26,9 +28,31 @@ export default function ProductCategoryPage({ categoryId }) {
   const pageTitle = `${catName} | PTCGRAM Chemical Products`
   const pageDescription = meta.description || `Explore ${catName} from PTCGRAM with technical specifications, applications, and bulk supply support across India.`
   const categoryImage = getDisplayImageUrl(displayedProducts[0]?.image) || '/Images/logo.png'
+  const categorySchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: absoluteUrl(`/${activeCategoryId}`),
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: displayedProducts.length,
+      itemListElement: displayedProducts.slice(0, 100).map((product, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Product',
+          name: product.name,
+          url: absoluteUrl(`/${activeCategoryId}/${toProductSlug(product)}`),
+          image: getDisplayImageUrl(product.image) || undefined,
+        },
+      })),
+    },
+  }
 
   return (
     <div>
+      <StructuredData data={categorySchema} />
       <SeoMeta
         title={pageTitle}
         description={pageDescription}

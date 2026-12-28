@@ -43,6 +43,7 @@ export default function ContactPage() {
   const { contact } = data.company
   const [form, setForm] = useState({ name: '', company: '', email: '', phone: '', product: '', message: '' })
   const [sent, setSent] = useState(false)
+  const [emailWarning, setEmailWarning] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -51,46 +52,53 @@ export default function ContactPage() {
   const submit = async e => {
     e.preventDefault()
     setError('')
+    setEmailWarning(false)
     setLoading(true)
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          company: form.company,
-          email: form.email,
-          phone: form.phone,
-          product: form.product,
-          message: form.message,
-          pageUrl: window.location.href,
-        }),
-      })
-
-      const responseText = await res.text()
-      let json
       try {
-        json = JSON.parse(responseText)
-      } catch {
-        const details = responseText.trim().slice(0, 180)
-        throw new Error(`Contact server returned an invalid response (HTTP ${res.status}).${details ? ` ${details}` : ' Check that the backend is running and configured.'}`)
-      }
-      if (!res.ok || !json?.ok) {
-        throw new Error(json?.message || 'Unable to submit form.')
+        await addDoc(collection(db, 'quoteRequests'), {
+          name: form.name.trim(),
+          company: form.company.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          product: form.product,
+          message: form.message.trim(),
+          pageUrl: window.location.href,
+          status: 'new',
+          createdAt: serverTimestamp(),
+          quoteSentAt: null,
+        })
+      } catch (saveError) {
+        throw new Error(saveError?.code === 'permission-denied'
+          ? 'The request could not be saved. Firestore quote request rules need to be deployed.'
+          : 'The request could not be saved. Please try again or contact us by phone.')
       }
 
-      await addDoc(collection(db, 'quoteRequests'), {
-        name: form.name.trim(),
-        company: form.company.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        product: form.product,
-        message: form.message.trim(),
-        pageUrl: window.location.href,
-        status: 'new',
-        createdAt: serverTimestamp(),
-        quoteSentAt: null,
-      })
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: form.name,
+            company: form.company,
+            email: form.email,
+            phone: form.phone,
+            product: form.product,
+            message: form.message,
+            pageUrl: window.location.href,
+          }),
+        })
+        const responseText = await res.text()
+        let json
+        try {
+          json = JSON.parse(responseText)
+        } catch {
+          throw new Error(`Contact API returned HTTP ${res.status}.`)
+        }
+        if (!res.ok || !json?.ok) throw new Error(json?.message || `Contact API returned HTTP ${res.status}.`)
+      } catch {
+        setEmailWarning(true)
+      }
 
       setSent(true)
       setForm({ name: '', company: '', email: '', phone: '', product: '', message: '' })
@@ -166,8 +174,9 @@ export default function ContactPage() {
                 </div>
                 <h3 className="font-serif text-2xl text-navy-900">Thank You!</h3>
                 <p className="text-sm text-gray-400 max-w-xs leading-relaxed">
-                  Your message has been received. Our team will get back to you within 24 business hours.
+                  Your enquiry has been saved. Our team will review it and get back to you.
                 </p>
+                {emailWarning && <p className="max-w-md rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Your request is safely in our admin panel. The email notification could not be sent, but our team can still review your enquiry.</p>}
                 <button
                   onClick={() => setSent(false)}
                   className="mt-2 px-6 py-2.5 bg-navy-900 text-white text-[0.7rem] font-bold tracking-widest uppercase rounded hover:bg-navy-700 transition-colors"

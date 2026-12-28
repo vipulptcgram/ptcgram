@@ -112,7 +112,7 @@ export default function HomePage() {
       />
       {/* ── HERO ── */}
       <section
-        className="home-hero-section relative min-h-[78vh] md:min-h-screen flex flex-col justify-start md:justify-center overflow-hidden"
+        className="home-hero-section relative min-h-[78vh] md:min-h-[88vh] flex flex-col justify-start md:justify-center overflow-hidden"
         style={{ background: 'linear-gradient(160deg,rgba(6,8,11,.98) 0%,rgba(11,15,20,.95) 42%,rgba(41,48,56,.9) 72%,rgba(6,8,11,.98) 100%), #0B0F14' }}
       >
         {/* Grid pattern */}
@@ -121,36 +121,55 @@ export default function HomePage() {
         {/* Amber bottom strip */}
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600" />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 md:pt-16 lg:pt-16 pb-16 sm:pb-20 flex flex-col gap-8 sm:gap-10">
+        <div className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 md:pt-16 lg:pt-16 pb-16 sm:pb-20 flex flex-col gap-8 sm:gap-10">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-14 items-center">
           {/* Text block */}
           <div className="flex flex-col gap-5 max-w-3xl animate-fade-up animation-fill-both">
             <p className="text-[0.8rem] font-bold tracking-[0.15em] uppercase text-amber-400">
-              Welcome to PTCGRAM PVT LTD.
+              SPECIALTY CHEMICALS · SOURCING SINCE 2009
             </p>
             <div className="relative isolate py-2">
               <HeroMolecule />
               <h1 className="relative z-10 font-serif text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl text-white leading-[1.02] drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
-                "Big or Small,<br />We <span className="text-amber-500">Trade</span> All"
+                Chemicals for<br />industry. <span className="text-amber-500">Supply</span><br className="hidden sm:block" /> you can trust.
               </h1>
             </div>
             <p className="text-base md:text-lg text-white/65 leading-relaxed max-w-xl">
-              Leading distributors &amp; manufacturers of specialty chemicals, solvents, acids
-              and industrial solutions since 2009.
+              Source solvents, acids and specialty chemicals with a team that understands your requirements. Share the product and quantity you need, and we’ll help you take the next step.
             </p>
             <div className="flex items-center gap-3 sm:gap-4 flex-wrap pt-2">
               <Link to="/contact"
                 className="inline-flex w-full sm:w-auto justify-center items-center gap-2 px-6 sm:px-7 py-3.5 bg-amber-500 text-white text-[0.72rem] sm:text-[0.78rem] font-bold tracking-[0.14em] sm:tracking-widest uppercase rounded hover:bg-amber-400 hover:-translate-y-0.5 hover:shadow-xl transition-all duration-200">
-                Contact Us
+                Request a Quote <FaArrowRightLong />
               </Link>
               <Link to="/solvents"
                 className="inline-flex w-full sm:w-auto justify-center items-center gap-2 px-6 sm:px-7 py-3.5 border-2 border-white/30 text-white text-[0.72rem] sm:text-[0.78rem] font-bold tracking-[0.14em] sm:tracking-widest uppercase rounded hover:border-amber-400 hover:text-amber-400 hover:-translate-y-0.5 transition-all duration-200">
-                Explore Products
+                Browse Chemicals
               </Link>
             </div>
           </div>
 
+          <aside className="relative isolate overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] p-6 sm:p-8 backdrop-blur-md shadow-2xl animate-fade-up animation-fill-both animation-delay-300">
+            <div className="absolute -right-16 -top-16 -z-10 h-48 w-48 rounded-full bg-amber-500/15 blur-3xl" />
+            <p className="text-[0.65rem] font-bold tracking-[0.2em] uppercase text-amber-400">A straightforward way to source</p>
+            <h2 className="mt-3 font-serif text-2xl sm:text-3xl leading-tight text-white">Tell us what your operation needs.</h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/60">Browse our core ranges, review product details, then send one enquiry for pricing and availability.</p>
+            <div className="mt-6 flex flex-col gap-3">
+              {categories.map((category) => (
+                <Link key={category.id} to={category.slug} className="group flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/15 px-4 py-3 text-sm text-white/80 transition hover:border-amber-400/60 hover:bg-white/[0.08] hover:text-white">
+                  <span className="flex items-center gap-3"><FaFlask className="text-amber-400" />{category.name}</span>
+                  <FaArrowRightLong className="text-amber-400 transition-transform group-hover:translate-x-1" />
+                </Link>
+              ))}
+            </div>
+            <Link to="/contact" className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300">
+              Need a specific product? Ask our team <FaArrowRightLong />
+            </Link>
+          </aside>
+          </div>
+
           {/* Stats strip */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap bg-white/6 border border-white/10 rounded-xl overflow-hidden backdrop-blur-sm w-full sm:w-fit animate-fade-up animation-fill-both animation-delay-300">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap bg-white/6 border border-white/10 rounded-xl overflow-hidden backdrop-blur-sm w-full sm:w-fit animate-fade-up animation-fill-both animation-delay-500">
             {stats.map((s, i) => (
               <div key={s.label} className={`px-4 sm:px-7 py-4 sm:py-5 flex flex-col items-center gap-1 border-white/8 ${i % 2 === 0 ? 'border-r sm:border-r' : ''} ${i < 2 ? 'border-b sm:border-b-0' : ''} ${i < stats.length - 1 ? 'sm:border-r' : ''}`}>
                 <span className="font-serif text-2xl sm:text-3xl text-amber-400 leading-none">{s.value}</span>
@@ -301,13 +320,14 @@ export default function HomePage() {
           style={{ backgroundImage: 'repeating-linear-gradient(-45deg,white 0,white 1px,transparent 1px,transparent 16px)' }} />
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-10">
           <div className="flex flex-col gap-4 max-w-2xl">
-            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-white">Looking for Business?</h2>
-            <p className="text-sm text-white/60 leading-loose">{company.about}</p>
+            <p className="text-[0.65rem] font-bold tracking-[0.2em] uppercase text-amber-400">Let’s get your enquiry moving</p>
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-white">Ready to source your next order?</h2>
+            <p className="text-sm text-white/65 leading-relaxed max-w-xl">Share the chemical, grade and quantity you need. Our team will help with availability, product details and pricing.</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
             <Link to="/contact"
               className="inline-flex items-center justify-center px-7 py-3.5 bg-amber-500 text-white text-[0.72rem] font-bold tracking-widest uppercase rounded hover:bg-amber-400 transition-colors w-full sm:w-auto">
-              Contact Our Team
+              Request a Quote
             </Link>
             <Link to="/about"
               className="inline-flex items-center justify-center px-7 py-3.5 border-2 border-white/30 text-white text-[0.72rem] font-bold tracking-widest uppercase rounded hover:border-white hover:bg-white/10 transition-all w-full sm:w-auto">

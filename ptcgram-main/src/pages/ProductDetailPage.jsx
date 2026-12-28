@@ -122,31 +122,31 @@ export default function ProductDetailPage({ categoryId }) {
     '@type': 'Product',
     name: product.name,
     description: detailDescription,
+    url: productUrl,
     category: jsonKey,
     image: (thumbImages?.length ? thumbImages : [productImage]).filter(Boolean),
     sku: String(product.id),
-    mpn: cas || String(product.id),
     brand: {
       '@type': 'Brand',
       name: 'PTCGRAM',
     },
+    manufacturer: {
+      '@type': 'Organization',
+      name: 'PTCGRAM PVT LTD',
+      url: SITE_URL,
+    },
+    ...(cas ? {
+      identifier: {
+        '@type': 'PropertyValue',
+        propertyID: 'CAS Registry Number',
+        value: cas,
+      },
+    } : {}),
     additionalProperty: Object.entries(product.attributes || {}).map(([name, value]) => ({
       '@type': 'PropertyValue',
       name,
       value: String(value).replace(/\\/g, ''),
     })),
-    offers: {
-      '@type': 'Offer',
-      url: productUrl,
-      priceCurrency: 'INR',
-      price: '0',
-      availability: product.in_stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      seller: {
-        '@type': 'Organization',
-        name: 'PTCGRAM PVT LTD',
-      },
-      itemCondition: 'https://schema.org/NewCondition',
-    },
   }
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
