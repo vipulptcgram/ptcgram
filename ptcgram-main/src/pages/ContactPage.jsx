@@ -67,7 +67,14 @@ export default function ContactPage() {
         }),
       })
 
-      const json = await res.json()
+      const responseText = await res.text()
+      let json
+      try {
+        json = JSON.parse(responseText)
+      } catch {
+        const details = responseText.trim().slice(0, 180)
+        throw new Error(`Contact server returned an invalid response (HTTP ${res.status}).${details ? ` ${details}` : ' Check that the backend is running and configured.'}`)
+      }
       if (!res.ok || !json?.ok) {
         throw new Error(json?.message || 'Unable to submit form.')
       }
